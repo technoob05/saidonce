@@ -82,4 +82,10 @@ The measure is ours and uses the same idea of a rule sentence as the tool, which
 - [Recall](https://github.com/FlineDev/Recall) keeps the whole conversation, with one more model call.
 - The effect is known from research: [Governance Decay](https://arxiv.org/abs/2606.22528) and [The Compaction Cliff](https://arxiv.org/abs/2608.22752) measure how rules disappear, [I Told You Not To](https://arxiv.org/abs/2612.09551) shows that visible rules get broken too.
 
+## More small tools for coding agents
+
+- [babysat](https://github.com/technoob05/babysat) counts how often you type "continue", and why.
+- [borrowram](https://github.com/technoob05/borrowram) finishes a job on another machine when your laptop runs out of memory.
+- [boink](https://github.com/technoob05/boink) lets your own picture jump onto the screen when tests pass or fail.
+
 Not connected to Anthropic. MIT license.
