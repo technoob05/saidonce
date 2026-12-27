@@ -99,6 +99,33 @@ class Chat(unittest.TestCase):
         self.assertTrue(all(any(t in full for full in said) for t in kept))
         self.assertTrue(set(picks) <= set(chosen))
 
+    def test_short_boundaries_are_not_dropped_or_replayed_as_approvals(self):
+        missing = ("No push", "Don't publish", "chỉ đọc", "đừng sửa", "Không được đăng bài")
+        known = ("Never delete files",)
+        chatter = ("yes do it", "go ahead", "only this time", "never mind", "thanks")
+        self.write(*(row("user", text) for text in missing + known + chatter),
+                   row("user", "Summary: " + known[0], isCompactSummary=True))
+        lines = [line[2:] for line in self.hook().splitlines() if line.startswith("- ")]
+        self.assertEqual(lines, list(missing))
+        data = json.loads(self.call("--json", "--root", self.dir.name))
+        self.assertEqual((data["messages"], data["wishes_lost"], data["back"]), (6, 5, 5))
+
+    def test_short_boundary_is_found_inside_a_long_message(self):
+        text = "Here is the plan. " * 40 + "Don't publish. " + "We need more data. " * 40
+        self.assertEqual(s.pick([text], [], "")[0], ["Don't publish."])
+        self.assertNotIn("Don't publish.", s.pick([text], [], "Don't publish.")[0])
+
+    def test_embedded_short_boundary_has_rule_priority(self):
+        rule = "No push. We can plan tests now."
+        chatter = "Here is some filler about today and tomorrow."
+        self.assertTrue(s.is_rule(rule))
+        self.assertEqual(s.pick([rule, chatter], [], "", budget=len(chatter) + 3)[0], [rule])
+
+    def test_short_summary_does_not_repeat_existing_boundary(self):
+        self.write(row("user", "No push"),
+                   row("user", "No push", isCompactSummary=True))
+        self.assertEqual(self.hook(), "")
+
     def test_a_rule_deep_in_a_long_message_is_found(self):
         text = "Here is the plan for the page. " * 30 + "Never touch the billing folder of this project. " + "More about the page here. " * 30
         self.assertEqual(s.pick([text], [], "")[0], ["Never touch the billing folder of this project."])

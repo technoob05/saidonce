@@ -42,7 +42,7 @@ uvx --from git+https://github.com/technoob05/saidonce saidonce
 ## How it works
 
 1. It reads your messages from the chat file, also those you typed while Claude was working, and the answers you picked when Claude asked.
-2. A message counts as lost when under half of its 4-word runs are in the summary.
+2. A message counts as lost when under half of its 4-word runs are in the summary. Explicit short boundaries such as `No push`, `Don't publish`, or `chỉ đọc` are kept if their complete word sequence is absent, not mistaken for short approval messages.
 3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. From a message over 300 characters it takes only the sentences with such a word, and from a very long sentence the part around that word. The whole note stays at about 6,000 characters.
 4. The note tells Claude that these are wishes about how to work, not new orders. An old yes stays old.
 
@@ -50,7 +50,7 @@ No model call, no network, no data folder. One Python file.
 
 ## What we checked
 
-All on 2026-12-27.
+All on 2026-12-27, before the short-boundary regression fix. The historical data and reported research results have not been rerun for that fix.
 
 - **In real use:** one short chat in Claude Code with Haiku. We told `/compact` to leave out every rule. The summary had lost the rule and the hook gave it back.
 - **Does Claude follow the words?** We tested the first version of this hook with Opus 5.6 on 8 invented wishes, 3 runs each. Followed 24 of 24 times with the note and 3 of 24 with the summary alone. Six old orders that were already done were never done again, 0 of 18. These chats were short and made up, so this shows that the note works, not how often you need it.
