@@ -30,3 +30,10 @@ Loss by number of compactions passed (1, 2, 3, 4 or more): share of wishes whose
 Which share of the rule sentences that a summary lost comes back in the note? Arms: summary alone, saidonce, asisaid 0.3.1 (its own code), newest messages in the same space.
 Users are split in two by a hash. saidonce may be changed while looking at the dev half only. The test half is run once, after the last change, and that result is the one reported.
 The measure is ours, so it can favour us: it asks for the same words, and asisaid also reminds on every turn, which is not measured here.
+
+## Fourth question: does a standing rule survive a second compaction? (new question, written after the no-go above and before any judging)
+Why: the first study counted words. Followed over compactions, the same 677 wishes stand in summary 1 in 47 % of cases and in summary 2 in 2 % (`survive.py`). A reworded rule, or a finished one-time task that a summary may rightly drop, would look the same. So meaning is judged here.
+- Wishes said before the first compaction, in chats with 2 or more compactions, 30 to 600 characters. Claude Sonnet 5.6 marks each as a standing rule (holds for the rest of the chat) or not, without seeing a summary. At most 2 standing rules per user, drawn at random.
+- For each rule and each of summary 1 and summary 2, one separate call: does the summary still tell a reader to follow this rule? yes, partly, no. The judge is not told which summary it reads. Judges: Sonnet 5.6 (main) and Haiku 5.5 (second opinion). Kept means yes or partly, the reading that is kind to the summary.
+- Worth going on when: at least 40 users, the fall from summary 1 to 2 has a 95 % interval (users drawn again) above zero, and both judges agree on that.
+- Exploratory: the data was seen before. A paper would need a fresh confirmation, for example the transcripts under 1 MB or a later release, plus human labels for a part.

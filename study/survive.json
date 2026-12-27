@@ -1,0 +1,47 @@
+{
+ "chats with 2 or more compactions": {
+  "wishes": 677,
+  "users": 115,
+  "chats": 284,
+  "still in summary 1..n": [
+   0.474,
+   0.024
+  ],
+  "fall": 0.451,
+  "95 %": [
+   0.375,
+   0.528
+  ]
+ },
+ "chats with 3 or more compactions": {
+  "wishes": 318,
+  "users": 72,
+  "chats": 137,
+  "still in summary 1..n": [
+   0.522,
+   0.035,
+   0.035
+  ],
+  "fall": 0.487,
+  "95 %": [
+   0.385,
+   0.598
+  ]
+ },
+ "chats with 4 or more compactions": {
+  "wishes": 206,
+  "users": 52,
+  "chats": 82,
+  "still in summary 1..n": [
+   0.563,
+   0.044,
+   0.044,
+   0.01
+  ],
+  "fall": 0.553,
+  "95 %": [
+   0.435,
+   0.662
+  ]
+ }
+}
