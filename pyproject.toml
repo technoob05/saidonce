@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saidonce"
+description = "What did the compaction summary drop of what you said?"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[project.scripts]
+saidonce = "saidonce:main"
+
+[tool.setuptools]
+py-modules = ["saidonce"]
+
+[tool.setuptools.dynamic]
+version = { attr = "saidonce.VERSION" }

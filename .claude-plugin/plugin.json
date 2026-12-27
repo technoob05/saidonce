@@ -1,0 +1,8 @@
+{
+  "name": "saidonce",
+  "version": "0.1.0",
+  "description": "After a compaction, gives Claude back the things you said that the summary dropped",
+  "author": { "name": "technoob05" },
+  "homepage": "https://github.com/technoob05/saidonce",
+  "license": "MIT"
+}

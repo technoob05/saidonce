@@ -1,0 +1,7 @@
+{
+  "name": "saidonce",
+  "owner": { "name": "technoob05" },
+  "plugins": [
+    { "name": "saidonce", "source": "./", "description": "After a compaction, gives Claude back the things you said that the summary dropped" }
+  ]
+}
