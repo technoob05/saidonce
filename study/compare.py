@@ -31,8 +31,8 @@ def row(event, i):
 
 
 def rules(text):
-    parts = [p for p in re.split(r"(?<=[.!?])\s+", text) if a.RULE.search(p) and len(a.words(p)) >= 5]
-    return [p[:250] for p in parts]
+    parts = [(p, a.RULE.search(p)) for p in re.split(r"(?<=[.!?])\s+", text) if len(a.words(p)) >= 5]
+    return [p[max(0, m.start() - 40):m.end() + 80] for p, m in parts if m]
 
 
 def newest(said, summary):

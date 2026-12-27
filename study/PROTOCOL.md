@@ -37,3 +37,9 @@ Why: the first study counted words. Followed over compactions, the same 677 wish
 - For each rule and each of summary 1 and summary 2, one separate call: does the summary still tell a reader to follow this rule? yes, partly, no. The judge is not told which summary it reads. Judges: Sonnet 5.6 (main) and Haiku 5.5 (second opinion). Kept means yes or partly, the reading that is kind to the summary.
 - Worth going on when: at least 40 users, the fall from summary 1 to 2 has a 95 % interval (users drawn again) above zero, and both judges agree on that.
 - Exploratory: the data was seen before. A paper would need a fresh confirmation, for example the transcripts under 1 MB or a later release, plus human labels for a part.
+
+## Amendment to the tool comparison (2026-12-27, written before the test half is run again)
+While proving what the tool returns we found two faults in saidonce 0.1.0 and one in our measure. The tool cut a sentence after 300 characters even when the rule came later. The measure looked only at the first 250 characters of a sentence, so it could not see this, and it scored the wrong part.
+- New measure: the words around the first rule word of the sentence, from 40 characters before it to 80 after it. Everything else stays: same halves, same people, same arms.
+- On the dev half, saidonce 0.1.0 gets 86.5 % per person under the new measure and the repaired version 94.2 %. For the 188 rules that stand after character 300: 6 % against 86 %.
+- The test half is run once more, for all arms, with the repaired tool. The old result stays in `compare_test_v1.json`.

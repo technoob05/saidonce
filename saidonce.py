@@ -108,11 +108,18 @@ def lost(text, have):
     return bool(mine) and len(mine & have) < .5 * len(mine)
 
 
+def cut(text):
+    rule = RULE.search(text)
+    start = max(0, min(rule.start() - 100, len(text) - EACH)) if rule and rule.end() > EACH else 0
+    return text[start:start + EACH]
+
+
 def pieces(text, have):
     if len(text) <= EACH and lost(text, have):
         return [text]
-    rules = [t[:EACH] for t in SPLIT.split(text) if RULE.search(t) and len(words(t)) >= 5 and lost(t[:EACH], have)]
-    return rules or ([text[:EACH]] if lost(text, have) else [])
+    rules = [cut(t) for t in SPLIT.split(text) if RULE.search(t) and len(words(t)) >= 5]
+    rules = [t for t in rules if lost(t, have)]
+    return rules or [t for t in [text[:EACH]] if lost(t, have)]
 
 
 def pick(said, chosen, summary, budget=BUDGET):

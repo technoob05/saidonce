@@ -1,0 +1,48 @@
+import importlib.util
+import pathlib
+import random
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).parent
+spec = importlib.util.spec_from_file_location("saidonce", sys.argv[1] if len(sys.argv) > 1 else HERE.parent / "saidonce.py")
+s = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(s)
+WORDS = [f"w{i}" for i in range(60)]
+
+
+def sentence(r):
+    out = r.choices(WORDS, k=r.choice([4, 8, 20, 70, 160]))
+    if r.random() < .4:
+        out.insert(r.randrange(len(out)), r.choice(["never", "always", "only", "đừng", "must"]))
+    return " ".join(out) + r.choice([".", "", "!"])
+
+
+def main():
+    r, rows, lines, bad = random.Random(3), [], [], 0
+    for _ in range(4000):
+        said = list(dict.fromkeys(" ".join(sentence(r) for _ in range(r.choice([1, 1, 2, 6, 14]))) for _ in range(r.randint(0, 12))))
+        chosen = list(dict.fromkeys(sentence(r) for _ in range(r.randint(0, 4))))
+        summary = " ".join([m[:r.choice([320, 9999])] for m in r.sample(said, len(said) // 3)] + [sentence(r)])
+        budget = r.choice([0, 100, 400, 900, 2500, 6000])
+        have = s.grams(s.words(summary))
+        kept, picks = s.pick(said, chosen, summary, budget)
+        used = sum(len(t) + 3 for t in picks)
+        parts = {(i, j): p for i, m in enumerate(said) for j, p in enumerate(s.pieces(m, have))}
+        bad += any(not s.lost(p, have) for p in parts.values())
+        rules = [m for m in said if any(s.RULE.search(x) and len(s.words(x)) >= 5 for x in s.SPLIT.split(m))]
+        bad += any(not s.RULE.search(p) for m in rules for p in s.pieces(m, set()))
+        bad += used + sum(len(t) + 3 for t in kept) > budget
+        item = lambda k: f"{int(bool(s.RULE.search(parts[k])))} {int(len(said[k[0]]) > s.LONG)} {k[0]} {k[1]} {len(parts[k])} 1"
+        order = list(parts)
+        r.shuffle(order)
+        lines.append(" ".join([str(budget), str(used), *map(item, order)]))
+        rows.append((parts, kept))
+    out = subprocess.run(["lean", "--run", "Note.lean"], cwd=HERE, input="\n".join(lines), text=True, capture_output=True, check=True).stdout.split("\n")
+    out = [l for l in out if "depends on" not in l][:len(rows)]
+    wrong = sum([parts[k] for k in sorted(tuple(map(int, w.split("."))) for w in line.split())] != kept for (parts, kept), line in zip(rows, out))
+    print(f"{len(rows)} random chats, {sum(len(k) for _, k in rows)} pieces given back, {wrong} notes differ from the proven model, {bad} broken checks")
+    sys.exit(bool(wrong or bad))
+
+
+main()
