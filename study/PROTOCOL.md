@@ -5,7 +5,7 @@ Written on 2026-12-27, before a single outcome was computed. At this point only 
 
 ## Data
 SWE-chat (arXiv 2604.20779), official copy, terms accepted by the owner. Raw transcripts over 1 MB, both transcript folders, all sessions that
-contain a Claude Code compaction summary. A user is the repository owner in `sessions.parquet` `user_id`. Copies of one message in several sessions count once.
+contain a Claude Code compaction summary. A user is the commit author, `user_id` in `sessions.parquet`; where it is empty (31 % of sessions) the repository stands in, so no session counts as its own person. Copies of one message in several sessions count once.
 
 ## Unit and measure
 - A wish: a user message of 6 or more words, with an instruction word (English list of `kept_words.py` plus stop, avoid, make sure, from now on, instead), among the 25 messages before a compaction.
