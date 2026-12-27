@@ -1,15 +1,13 @@
 # STATE
 
 ## Now
-2026-12-27: tool, tests, README, short film and draft posts are ready. Repo technoob05/saidonce is private until Minh has looked at the page.
-Study: rules fixed in `study/PROTOCOL.md`; no outcome has been computed.
+2026-12-27, 18:00: study done, NO-GO for the paper (`study/README.md`): placebo gap as large as the main gap. No second definition may be tried on this data.
+Tool improved on the dev half, test half run once: 97 % of lost rule sentences back per user, asisaid 51 %.
 
 ## Next steps
-1. Data: the extract (1,384 compacted sessions, 100,004,514 bytes) sits in the Chrome cache `saidonce-extract` of huggingface.co, not on disk. Chrome did not save the download.
-   Reconnect the Claude extension, or run `hf auth login`, then put it at `study/data/swechat-compacted.jsonl`.
-2. `study/analyse.py` once, then `study/compare.py` on `dev`, last change to the tool, `test` once.
-3. After Minh's yes: make the repo public, then each post with its own yes.
+1. Posts: package `active/content-pipeline/content/saidonce`; calendar for tool posts in English on X: `active/content-pipeline/LICH_TOOL_X.md`.
 
 ## Decisions ledger
 - 2026-12-27 Minh: build the open-source tool, a post or short film with it, and test the paper idea on SWE-chat (terms accepted).
 - 2026-12-27: the open mirror cfahlgren1/SWE-chat was not used; it is an older copy (205 repositories against 707) and the protocol names the official one.
+- 2026-12-27 Minh: approved making the repo public and both posts ("oke duyet het ne"); tools are posted on X in English, on a calendar.

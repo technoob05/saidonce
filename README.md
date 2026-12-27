@@ -43,7 +43,7 @@ uvx --from git+https://github.com/technoob05/saidonce saidonce
 
 1. It reads your messages from the chat file, also those you typed while Claude was working, and the answers you picked when Claude asked.
 2. A message counts as lost when under half of its 4-word runs are in the summary.
-3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. Each is cut at 300 characters, the whole note at about 6,000.
+3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. From a message over 300 characters it takes only the sentences with such a word. The whole note stays at about 6,000 characters.
 4. The note tells Claude that these are wishes about how to work, not new orders. An old yes stays old.
 
 No model call, no network, no data folder. One Python file.
@@ -54,7 +54,18 @@ All on 2026-12-27.
 
 - **In real use:** one short chat in Claude Code with Haiku. We told `/compact` to leave out every rule. The summary had lost the rule and the hook gave it back.
 - **Does Claude follow the words?** We tested the first version of this hook with Opus 5.6 on 8 invented wishes, 3 runs each. Followed 24 of 24 times with the note and 3 of 24 with the summary alone. Six old orders that were already done were never done again, 0 of 18. These chats were short and made up, so this shows that the note works, not how often you need it.
-- **How much gets lost?** In the author's own 53 compacted chats, 82 % of the messages with a rule word were missing from the newest summary by the measure above. That is one person, and a reworded wish counts as missing. Run the report for your own number.
+- **How much comes back?** We took real chats of 97 people from [SWE-chat](https://arxiv.org/abs/2604.20779), none of them used while we tuned the tool, and looked at the rule sentences that the last summary had lost. This half was run once.
+
+| Added after the summary | Lost rule sentences back, mean per person | 95 % interval | Median length |
+|---|---|---|---|
+| nothing | 0 % | | 0 |
+| the newest messages, same space | 44 % | 37 to 51 % | 924 characters |
+| asisaid 0.3.1 | 51 % | 44 to 57 % | 1,446 characters |
+| **saidonce** | **97 %** | 93 to 100 % | 983 characters |
+
+The measure is ours and uses the same idea of a rule sentence as the tool, which helps saidonce. asisaid also reminds Claude on every turn, which this does not count. A few very long chats lose more than fits: over all 2,998 sentences together it is 53 % for saidonce and 25 % for asisaid. Method and code: [study](study).
+
+- **Do people repeat themselves because of the loss?** We expected yes and fixed the test before looking. The answer from 168 people: not shown. Wishes that get lost are repeated more often, but they were repeated more often before the compaction too. So we do not claim that saidonce saves you typing.
 
 ## Limits
 
@@ -66,7 +77,7 @@ All on 2026-12-27.
 
 ## Others who worked on this
 
-- [asisaid](https://github.com/batuhangoktepe/asisaid) does more: it also reminds Claude on every turn, checks reply length, and works with Codex. saidonce does one thing, compares with the summary and returns only what is missing.
+- [asisaid](https://github.com/batuhangoktepe/asisaid) does more: it also reminds Claude on every turn, checks reply length, and works with Codex. saidonce does one thing: it compares with the summary and returns only what is missing.
 - [Recall](https://github.com/FlineDev/Recall) keeps the whole conversation, with one more model call.
 - The effect is known from research: [Governance Decay](https://arxiv.org/abs/2606.22528) and [The Compaction Cliff](https://arxiv.org/abs/2608.22752) measure how rules disappear, [I Told You Not To](https://arxiv.org/abs/2612.09551) shows that visible rules get broken too.
 
