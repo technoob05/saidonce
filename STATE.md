@@ -7,6 +7,7 @@
 Tool improved on the dev half, test half run once: 97 % of lost rule sentences back per user, asisaid 51 %.
 
 ## Next steps
+0. Handover of 2026-12-27: open items are in `active/content-pipeline/STATE.md`, section "Bàn giao từ phiên Skill workflow". No job of this project is running.
 1. Posts: package `active/content-pipeline/content/saidonce`; calendar for tool posts in English on X: `active/content-pipeline/LICH_TOOL_X.md`.
 
 ## Decisions ledger
