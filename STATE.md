@@ -1,6 +1,7 @@
 # STATE
 
 ## Now
+2026-12-27, night: 0.1.1. Lean proof of the note (`proofs/`), two faults found and fixed (rule after character 300 was cut; a piece already in the summary could come back), measure mended by an amendment, test half run a second time: 97 % per person, asisaid 54 %.
 2026-12-27, evening: second question (does a rule survive a second compaction) judged once: 94 % to 58 %, 33 users against the 40 fixed beforehand, so the gate is NOT passed. Only new chats plus human labels may reopen it. Icon and marketplace description added for the Claude plugin directory.
 2026-12-27, 18:00: study done, NO-GO for the paper (`study/README.md`): placebo gap as large as the main gap. No second definition may be tried on this data.
 Tool improved on the dev half, test half run once: 97 % of lost rule sentences back per user, asisaid 51 %.

@@ -7,7 +7,7 @@ import re
 import sys
 import time
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 BUDGET = 6000
 EACH = 300
 CHOICES = 1000

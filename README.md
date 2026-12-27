@@ -43,7 +43,7 @@ uvx --from git+https://github.com/technoob05/saidonce saidonce
 
 1. It reads your messages from the chat file, also those you typed while Claude was working, and the answers you picked when Claude asked.
 2. A message counts as lost when under half of its 4-word runs are in the summary.
-3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. From a message over 300 characters it takes only the sentences with such a word. The whole note stays at about 6,000 characters.
+3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. From a message over 300 characters it takes only the sentences with such a word, and from a very long sentence the part around that word. The whole note stays at about 6,000 characters.
 4. The note tells Claude that these are wishes about how to work, not new orders. An old yes stays old.
 
 No model call, no network, no data folder. One Python file.
@@ -54,19 +54,20 @@ All on 2026-12-27.
 
 - **In real use:** one short chat in Claude Code with Haiku. We told `/compact` to leave out every rule. The summary had lost the rule and the hook gave it back.
 - **Does Claude follow the words?** We tested the first version of this hook with Opus 5.6 on 8 invented wishes, 3 runs each. Followed 24 of 24 times with the note and 3 of 24 with the summary alone. Six old orders that were already done were never done again, 0 of 18. These chats were short and made up, so this shows that the note works, not how often you need it.
-- **How much comes back?** We took real chats of 97 people from [SWE-chat](https://arxiv.org/abs/2604.20779), none of them used while we tuned the tool, and looked at the rule sentences that the last summary had lost. This half was run once.
+- **How much comes back?** We took real chats of 97 people from [SWE-chat](https://arxiv.org/abs/2604.20779), none of them used while we tuned the tool, and looked at the rule sentences that the last summary had lost. A rule counts as back when the words around it are back.
 
 | Added after the summary | Lost rule sentences back, mean per person | 95 % interval | Median length |
 |---|---|---|---|
 | nothing | 0 % | | 0 |
-| the newest messages, same space | 44 % | 37 to 51 % | 924 characters |
-| asisaid 0.3.1 | 51 % | 44 to 57 % | 1,446 characters |
-| **saidonce** | **97 %** | 93 to 100 % | 983 characters |
+| the newest messages, same space | 42 % | 35 to 49 % | 924 characters |
+| asisaid 0.3.1 | 54 % | 48 to 61 % | 1,446 characters |
+| **saidonce** | **97 %** | 94 to 99 % | 988 characters |
 
-The measure is ours and uses the same idea of a rule sentence as the tool, which helps saidonce. asisaid also reminds Claude on every turn, which this does not count. A few very long chats lose more than fits: over all 2,998 sentences together it is 53 % for saidonce and 25 % for asisaid. Method and code: [study](study).
+The measure is ours and uses the same idea of a rule sentence as the tool, which helps saidonce. asisaid also reminds Claude on every turn, which this does not count. A few very long chats lose more than fits: over all 2,994 sentences together it is 51 % for saidonce and 28 % for asisaid. We ran this half twice: version 0.1.0 cut long sentences before the rule, and our first measure could not see it. Both are repaired, and the first result is kept. Method and code: [study](study).
 
 - **Do people repeat themselves because of the loss?** We expected yes and fixed the test before looking. The answer from 168 people: not shown. Wishes that get lost are repeated more often, but they were repeated more often before the compaction too. So we do not claim that saidonce saves you typing.
 - **Does a rule survive a second compaction?** A first look says: less often. We took 50 lasting rules of 33 people in the same data. Claude Sonnet, without knowing which summary it read, found the rule in full or in part in 94 % of the first summaries and in 58 % of the second ones. That is fewer people than the 40 we had asked for beforehand, and no human checked the labels, so treat it as a hint. saidonce reads the whole chat file, so it also brings back rules from before an earlier compaction.
+- **What is proven?** In [Lean](proofs/Note.lean): the pieces given back never pass the budget, each one was lost and is yours, the note is empty when nothing was lost, everything comes back when it fits, and small talk never takes the place of a rule. This is a proof about a model of the choice, so [compare.py](proofs/compare.py) checks the Python code against it on 4,000 random chats. How the chat file is read and which words mark a rule are tested, not proven.
 
 ## Limits
 

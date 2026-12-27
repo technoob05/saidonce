@@ -103,6 +103,15 @@ class Chat(unittest.TestCase):
         text = "Here is the plan for the page. " * 30 + "Never touch the billing folder of this project. " + "More about the page here. " * 30
         self.assertEqual(s.pick([text], [], "")[0], ["Never touch the billing folder of this project."])
 
+    def test_a_rule_late_in_a_long_sentence_is_not_cut_off(self):
+        self.write(row("user", " ".join(f"word{i}" for i in range(120)) + " and never push to the main branch"),
+                   row("user", "Summary: nothing", isCompactSummary=True))
+        self.assertIn("never push to the main branch", self.hook())
+
+    def test_what_the_summary_has_is_not_repeated(self):
+        start = " ".join(f"word{i}" for i in range(70))
+        self.assertEqual(s.pieces(start + " " + " ".join(f"more{i}" for i in range(200)), s.grams(s.words(start))), [])
+
     def test_wishes_come_before_small_talk(self):
         said = ["never delete the raw data folder of this project"] + [f"look at item {i} and tell me about it " + "y" * 200 for i in range(100)]
         self.assertIn(said[0], s.pick(said, [], "")[0])

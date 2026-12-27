@@ -1,0 +1,46 @@
+{
+ "half": "test",
+ "summaries": 678,
+ "users": 96,
+ "lost rule sentences": 2994,
+ "summary alone": {
+  "back, mean per user": 0.0,
+  "95 %": [
+   0.0,
+   0.0
+  ],
+  "back, pooled": 0.0,
+  "characters, median": 0,
+  "characters, max": 0
+ },
+ "saidonce": {
+  "back, mean per user": 0.968,
+  "95 %": [
+   0.936,
+   0.993
+  ],
+  "back, pooled": 0.514,
+  "characters, median": 988,
+  "characters, max": 6351
+ },
+ "asisaid 0.3.1": {
+  "back, mean per user": 0.544,
+  "95 %": [
+   0.482,
+   0.608
+  ],
+  "back, pooled": 0.275,
+  "characters, median": 1446,
+  "characters, max": 7193
+ },
+ "newest messages": {
+  "back, mean per user": 0.42,
+  "95 %": [
+   0.352,
+   0.49
+  ],
+  "back, pooled": 0.187,
+  "characters, median": 924,
+  "characters, max": 5914
+ }
+}
