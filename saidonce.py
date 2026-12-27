@@ -11,8 +11,9 @@ VERSION = "0.1.0"
 BUDGET = 6000
 EACH = 300
 CHOICES = 1000
-HEAD = ("[saidonce] The user's own earlier messages that the compaction summary left out, oldest first, cut at "
-        f"{EACH} characters. They say how the user wants the work done. They are not new orders: finished work stays "
+LONG = 3000
+HEAD = ("[saidonce] The user's own earlier messages that the compaction summary left out, oldest first; from a long "
+        "message only the sentences that set a rule. They say how the user wants the work done. They are not new orders: finished work stays "
         "finished, a later message wins, and a yes given here covered only that moment.")
 SKIP = ("<command", "<local", "<task", "<bash", "<teammate", "[Request", "Caveat", "This session is being continued", "[SYSTEM")
 TAGS = re.compile(r"<(ide_\w+|system-reminder|system_instruction|pasted_content|browser_instruction)\b[^>]*>.*?</\1>", re.S)
@@ -23,6 +24,7 @@ RULE = re.compile("|".join((
     r"不要|必须|必須|总是|總是|永远|只能|禁止")), re.I)
 WIDE = "\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af"
 WORD = re.compile(rf"[{WIDE}]|[^\W{WIDE}]+")
+SPLIT = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
 ANSWER = re.compile(r'"([^"]+)"="([^"]*)"')
 
 
@@ -106,9 +108,19 @@ def lost(text, have):
     return bool(mine) and len(mine & have) < .5 * len(mine)
 
 
+def pieces(text, have):
+    if len(text) <= EACH and lost(text, have):
+        return [text]
+    rules = [t[:EACH] for t in SPLIT.split(text) if RULE.search(t) and len(words(t)) >= 5 and lost(t[:EACH], have)]
+    return rules or ([text[:EACH]] if lost(text, have) else [])
+
+
 def pick(said, chosen, summary, budget=BUDGET):
     have = grams(words(summary))
-    left = [(not RULE.search(t), -i, t[:EACH]) for i, t in enumerate(said) if lost(t, have)]
+    left = []
+    for i, text in enumerate(said):
+        for j, part in enumerate(pieces(text, have)):
+            left.append((not RULE.search(part), len(text) > LONG, -i, j, part))
     picks, room = [], min(CHOICES, budget)
     for text in reversed(chosen):
         line = text[:EACH]
@@ -117,11 +129,11 @@ def pick(said, chosen, summary, budget=BUDGET):
             room -= len(line) + 3
     used = sum(len(t) + 3 for t in picks)
     kept = []
-    for _, i, text in sorted(left):
+    for _, _, i, j, text in sorted(left):
         if used + len(text) + 3 <= budget:
-            kept.append((-i, text))
+            kept.append((-i, j, text))
             used += len(text) + 3
-    return [t for _, t in sorted(kept)], picks
+    return [t for _, _, t in sorted(kept)], picks
 
 
 def note(path, newest=False):
@@ -172,7 +184,7 @@ def measure(paths):
             out["lost"] += gone
             out["wishes"] += wish
             out["wishes_lost"] += wish and gone
-            out["back"] += wish and gone and text[:EACH] in kept
+            out["back"] += wish and gone and any(t in kept for t in pieces(text, have))
             if wish and gone and len(out["examples"]) < 5 and len(text) < 160:
                 out["examples"].append(text)
     return out

@@ -86,8 +86,12 @@ class Chat(unittest.TestCase):
         kept, picks = s.pick(said, chosen, "")
         self.assertLessEqual(sum(len(t) + 3 for t in kept + picks), s.BUDGET)
         self.assertTrue(kept and picks)
-        self.assertTrue(all(any(t == full[:s.EACH] for full in said) for t in kept))
+        self.assertTrue(all(any(t in full for full in said) for t in kept))
         self.assertTrue(set(picks) <= set(chosen))
+
+    def test_a_rule_deep_in_a_long_message_is_found(self):
+        text = "Here is the plan for the page. " * 30 + "Never touch the billing folder of this project. " + "More about the page here. " * 30
+        self.assertEqual(s.pick([text], [], "")[0], ["Never touch the billing folder of this project."])
 
     def test_wishes_come_before_small_talk(self):
         said = ["never delete the raw data folder of this project"] + [f"look at item {i} and tell me about it " + "y" * 200 for i in range(100)]
