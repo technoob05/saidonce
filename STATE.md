@@ -1,7 +1,7 @@
 # STATE
 
 ## Now
-2026-12-27: tool, tests, README, short film and draft posts are ready. Private until Minh has looked at the page.
+2026-12-27: tool, tests, README, short film and draft posts are ready. Repo technoob05/saidonce is private until Minh has looked at the page.
 Study: rules fixed in `study/PROTOCOL.md`; no outcome has been computed.
 
 ## Next steps
