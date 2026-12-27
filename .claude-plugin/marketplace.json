@@ -1,7 +1,14 @@
 {
   "name": "saidonce",
-  "owner": { "name": "technoob05" },
+  "owner": {
+    "name": "technoob05"
+  },
   "plugins": [
-    { "name": "saidonce", "source": "./", "description": "After a compaction, gives Claude back the things you said that the summary dropped" }
-  ]
+    {
+      "name": "saidonce",
+      "source": "./",
+      "description": "After a compaction, gives Claude back the things you said that the summary dropped"
+    }
+  ],
+  "description": "saidonce, a hook that gives Claude back what a compaction summary dropped"
 }

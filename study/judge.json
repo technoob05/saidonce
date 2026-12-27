@@ -1,0 +1,46 @@
+{
+ "wishes": 450,
+ "standing rules": 65,
+ "judged": 50,
+ "users": 33,
+ "cost": 3.71,
+ "sonnet": {
+  "n": 50,
+  "kept in summary 1": 0.94,
+  "kept in summary 2": 0.58,
+  "fall 95 %": [
+   0.2,
+   0.522
+  ],
+  "labels 1": {
+   "yes": 44,
+   "no": 3,
+   "partly": 3
+  },
+  "labels 2": {
+   "partly": 14,
+   "yes": 15,
+   "no": 21
+  }
+ },
+ "haiku": {
+  "n": 50,
+  "kept in summary 1": 0.96,
+  "kept in summary 2": 0.7,
+  "fall 95 %": [
+   0.106,
+   0.429
+  ],
+  "labels 1": {
+   "partly": 19,
+   "no": 2,
+   "yes": 29
+  },
+  "labels 2": {
+   "partly": 16,
+   "yes": 19,
+   "no": 15
+  }
+ },
+ "judges agree": 0.87
+}

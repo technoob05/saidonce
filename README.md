@@ -66,6 +66,7 @@ All on 2026-12-27.
 The measure is ours and uses the same idea of a rule sentence as the tool, which helps saidonce. asisaid also reminds Claude on every turn, which this does not count. A few very long chats lose more than fits: over all 2,998 sentences together it is 53 % for saidonce and 25 % for asisaid. Method and code: [study](study).
 
 - **Do people repeat themselves because of the loss?** We expected yes and fixed the test before looking. The answer from 168 people: not shown. Wishes that get lost are repeated more often, but they were repeated more often before the compaction too. So we do not claim that saidonce saves you typing.
+- **Does a rule survive a second compaction?** A first look says: less often. We took 50 lasting rules of 33 people in the same data. Claude Sonnet, without knowing which summary it read, found the rule in full or in part in 94 % of the first summaries and in 58 % of the second ones. That is fewer people than the 40 we had asked for beforehand, and no human checked the labels, so treat it as a hint. saidonce reads the whole chat file, so it also brings back rules from before an earlier compaction.
 
 ## Limits
 

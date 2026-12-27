@@ -53,6 +53,16 @@ class Chat(unittest.TestCase):
         self.assertEqual(self.hook(), "")
         self.assertEqual(self.hook("startup"), "")
 
+    def test_a_rule_from_before_an_earlier_compaction_still_comes_back(self):
+        rule = "never push to the main branch without asking me first"
+        self.write(row("user", rule),
+                   row("user", "He said: " + rule, isCompactSummary=True),
+                   row("assistant", [{"type": "text", "text": "ok"}]),
+                   row("user", "please build the small parser for the invoice files today"),
+                   row("assistant", [{"type": "text", "text": "ok"}]),
+                   row("user", "Summary: please build the small parser for the invoice files today", isCompactSummary=True))
+        self.assertIn(rule, self.hook())
+
     def test_message_typed_while_claude_works_is_kept(self):
         self.write({"type": "attachment", "uuid": "q", "attachment": {"type": "queued_command", "prompt": "do not touch the billing folder at all please"}},
                    row("user", "Summary: nothing", isCompactSummary=True))

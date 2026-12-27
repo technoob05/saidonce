@@ -2,7 +2,20 @@
   "name": "saidonce",
   "version": "0.1.0",
   "description": "After a compaction, gives Claude back the things you said that the summary dropped",
-  "author": { "name": "technoob05" },
+  "author": {
+    "name": "technoob05"
+  },
   "homepage": "https://github.com/technoob05/saidonce",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": []
+  },
+  "keywords": [
+    "compaction",
+    "context",
+    "memory",
+    "hooks"
+  ],
+  "repository": "https://github.com/technoob05/saidonce"
 }

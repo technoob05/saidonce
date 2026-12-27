@@ -1,6 +1,7 @@
 # STATE
 
 ## Now
+2026-12-27, evening: second question (does a rule survive a second compaction) judged once: 94 % to 58 %, 33 users against the 40 fixed beforehand, so the gate is NOT passed. Only new chats plus human labels may reopen it. Icon and marketplace description added for the Claude plugin directory.
 2026-12-27, 18:00: study done, NO-GO for the paper (`study/README.md`): placebo gap as large as the main gap. No second definition may be tried on this data.
 Tool improved on the dev half, test half run once: 97 % of lost rule sentences back per user, asisaid 51 %.
 
