@@ -25,3 +25,8 @@ Rate of "said again", lost minus kept, inside the same distance band (0 to 4, 5 
 
 ## Second question, described only
 Loss by number of compactions passed (1, 2, 3, 4 or more): share of wishes whose words are still in the latest summary.
+
+## Third question, the tool (exploratory until the test half)
+Which share of the rule sentences that a summary lost comes back in the note? Arms: summary alone, saidonce, asisaid 0.3.1 (its own code), newest messages in the same space.
+Users are split in two by a hash. saidonce may be changed while looking at the dev half only. The test half is run once, after the last change, and that result is the one reported.
+The measure is ours, so it can favour us: it asks for the same words, and asisaid also reminds on every turn, which is not measured here.
