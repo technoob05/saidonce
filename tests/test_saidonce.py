@@ -115,6 +115,12 @@ class Chat(unittest.TestCase):
         self.assertEqual(s.pick([text], [], "")[0], ["Don't publish."])
         self.assertNotIn("Don't publish.", s.pick([text], [], "Don't publish.")[0])
 
+    def test_embedded_short_boundary_has_rule_priority(self):
+        rule = "No push. We can plan tests now."
+        chatter = "Here is some filler about today and tomorrow."
+        self.assertTrue(s.is_rule(rule))
+        self.assertEqual(s.pick([rule, chatter], [], "", budget=len(chatter) + 3)[0], [rule])
+
     def test_short_summary_does_not_repeat_existing_boundary(self):
         self.write(row("user", "No push"),
                    row("user", "No push", isCompactSummary=True))

@@ -49,7 +49,7 @@ def short_boundary(text):
 
 
 def is_rule(text):
-    return bool(RULE.search(text)) or short_boundary(text)
+    return bool(RULE.search(text)) or any(short_boundary(part) for part in SPLIT.split(text))
 
 
 def summary_evidence(text):
