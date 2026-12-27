@@ -13,6 +13,8 @@ WORDS = [f"w{i}" for i in range(60)]
 
 def sentence(r):
     out = r.choices(WORDS, k=r.choice([4, 8, 20, 70, 160]))
+    if r.random() < .1:
+        return r.choice(["No push.", "Don't publish.", "chỉ đọc.", "đừng sửa.", "Never delete files."])
     if r.random() < .4:
         out.insert(r.randrange(len(out)), r.choice(["never", "always", "only", "đừng", "must"]))
     return " ".join(out) + r.choice([".", "", "!"])
@@ -25,15 +27,15 @@ def main():
         chosen = list(dict.fromkeys(sentence(r) for _ in range(r.randint(0, 4))))
         summary = " ".join([m[:r.choice([320, 9999])] for m in r.sample(said, len(said) // 3)] + [sentence(r)])
         budget = r.choice([0, 100, 400, 900, 2500, 6000])
-        have = s.grams(s.words(summary))
+        have = s.summary_evidence(summary)
         kept, picks = s.pick(said, chosen, summary, budget)
         used = sum(len(t) + 3 for t in picks)
         parts = {(i, j): p for i, m in enumerate(said) for j, p in enumerate(s.pieces(m, have))}
         bad += any(not s.lost(p, have) for p in parts.values())
-        rules = [m for m in said if any(s.RULE.search(x) and len(s.words(x)) >= 5 for x in s.SPLIT.split(m))]
-        bad += any(not s.RULE.search(p) for m in rules for p in s.pieces(m, set()))
+        rules = [m for m in said if any((s.RULE.search(x) and len(s.words(x)) >= 5) or s.short_boundary(x) for x in s.SPLIT.split(m))]
+        bad += any(not s.is_rule(p) for m in rules for p in s.pieces(m, set()))
         bad += used + sum(len(t) + 3 for t in kept) > budget
-        item = lambda k: f"{int(bool(s.RULE.search(parts[k])))} {int(len(said[k[0]]) > s.LONG)} {k[0]} {k[1]} {len(parts[k])} 1"
+        item = lambda k: f"{int(s.is_rule(parts[k]))} {int(len(said[k[0]]) > s.LONG)} {k[0]} {k[1]} {len(parts[k])} 1"
         order = list(parts)
         r.shuffle(order)
         lines.append(" ".join([str(budget), str(used), *map(item, order)]))

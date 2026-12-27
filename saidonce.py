@@ -27,6 +27,14 @@ WORD = re.compile(rf"[{WIDE}]|[^\W{WIDE}]+")
 SPLIT = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
 ANSWER = re.compile(r'"([^"]+)"="([^"]*)"')
 
+# Explicit short boundaries cannot be represented by four-word runs.
+# Keep restrictions, not short assent or new permissions.
+SHORT_BOUNDARY = re.compile(
+    r"^(?:read[- ]only(?: mode)?|chỉ đọc|"
+    r"(?:no|never|don['’]t|do not)\s+(?:push|publish|post|merge|delete|edit|modify|write|commit|upload|send|overwrite)\b.*|"
+    r"(?:đừng|không được|ko được|cấm)\s+(?:sửa|xóa|xoá|đăng|đẩy|gửi|ghi|publish|push|merge|commit)\b.*)[.!]?$",
+    re.I)
+
 
 def words(text):
     return WORD.findall(text.lower())
@@ -34,6 +42,19 @@ def words(text):
 
 def grams(tokens, n=4):
     return {tuple(tokens[i:i + n]) for i in range(len(tokens) - n + 1)}
+
+
+def short_boundary(text):
+    return 1 < len(words(text)) < 6 and bool(SHORT_BOUNDARY.fullmatch(text.strip())) and not text.rstrip().endswith("?")
+
+
+def is_rule(text):
+    return bool(RULE.search(text)) or short_boundary(text)
+
+
+def summary_evidence(text):
+    tokens = words(text)
+    return set().union(*(grams(tokens, n) for n in (2, 3, 4, 5)))
 
 
 def flat(content):
@@ -97,13 +118,15 @@ def history(path):
                 chosen.append(text)
         else:
             text = clean(text)
-            if len(words(text)) >= 6 and not text.startswith(SKIP) and text not in known:
+            if (len(words(text)) >= 6 or short_boundary(text)) and not text.startswith(SKIP) and text not in known:
                 known.add(text)
                 said.append(text)
     return said, chosen, cuts, fresh
 
 
 def lost(text, have):
+    if short_boundary(text):
+        return tuple(words(text)) not in have
     mine = grams(words(text))
     return bool(mine) and len(mine & have) < .5 * len(mine)
 
@@ -117,17 +140,17 @@ def cut(text):
 def pieces(text, have):
     if len(text) <= EACH and lost(text, have):
         return [text]
-    rules = [cut(t) for t in SPLIT.split(text) if RULE.search(t) and len(words(t)) >= 5]
+    rules = [cut(t) for t in SPLIT.split(text) if (RULE.search(t) and len(words(t)) >= 5) or short_boundary(t)]
     rules = [t for t in rules if lost(t, have)]
     return rules or [t for t in [text[:EACH]] if lost(t, have)]
 
 
 def pick(said, chosen, summary, budget=BUDGET):
-    have = grams(words(summary))
+    have = summary_evidence(summary)
     left = []
     for i, text in enumerate(said):
         for j, part in enumerate(pieces(text, have)):
-            left.append((not RULE.search(part), len(text) > LONG, -i, j, part))
+            left.append((not is_rule(part), len(text) > LONG, -i, j, part))
     picks, room = [], min(CHOICES, budget)
     for text in reversed(chosen):
         line = text[:EACH]
@@ -182,11 +205,11 @@ def measure(paths):
         out["chats"] += 1
         out["compactions"] += len(cuts)
         at, picked, summary = cuts[-1]
-        have = grams(words(summary))
+        have = summary_evidence(summary)
         kept = set(pick(said[:at], chosen[:picked], summary)[0])
         for text in said[:at]:
             gone = lost(text, have)
-            wish = bool(RULE.search(text))
+            wish = is_rule(text)
             out["messages"] += 1
             out["lost"] += gone
             out["wishes"] += wish
@@ -216,7 +239,7 @@ def report(data, days, demo=False):
              f"  The hook has room to bring back:                {share(data['back'], data['wishes_lost'])}"]
     if data["examples"]:
         lines += ["", "  You said, and the summary does not:"] + [f'    "{t}"' for t in data["examples"]]
-    return "\n".join(lines + ["", "Missing means that under half of its 4-word runs stand in the summary. A reworded wish counts as missing."])
+    return "\n".join(lines + ["", "Missing means under half of the 4-word runs stand in the summary, or an explicit short boundary is not present word for word. A reworded wish counts as missing."])
 
 
 def main(argv=None):
