@@ -3,4 +3,6 @@ __pycache__/
 build/
 dist/
 data/
-launch/
+launch/*
+!launch/POSTS.md
+frames/

@@ -1,0 +1,73 @@
+<img src="assets/banner.svg" alt="A press squeezes a chat into a summary. A parrot gives the robot back the words that were lost: never push to main" width="100%">
+
+[![tests](https://github.com/technoob05/saidonce/actions/workflows/tests.yml/badge.svg)](https://github.com/technoob05/saidonce/actions/workflows/tests.yml) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3d7edb) ![No packages](https://img.shields.io/badge/packages-none-2fa66a) ![MIT](https://img.shields.io/badge/license-MIT-ffc93c)
+
+[Install](#install) · [See what you lost](#see-what-your-summaries-lost) · [How it works](#how-it-works) · [What we checked](#what-we-checked) · [Limits](#limits)
+
+**When Claude Code compacts a long chat, some of the things you said are not in the summary. saidonce finds those messages and gives them back to Claude, in your own words.**
+
+<img src="assets/demo.gif" alt="You say never push to main. The chat is compacted, the rule falls out of the press, and the parrot brings it back" width="800">
+
+<img src="assets/steps.svg" alt="Three steps: you say it once, the chat is compacted and the rule is lost, the hook repeats it" width="100%">
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add technoob05/saidonce
+/plugin install saidonce@saidonce
+```
+
+Nothing else to do. The hook runs after each compaction and stays silent when nothing was lost. It needs `python3` on your path.
+
+## See what your summaries lost
+
+This only reads the chats that Claude Code keeps on your computer. No install needed:
+
+```
+uvx --from git+https://github.com/technoob05/saidonce saidonce
+```
+
+<img src="assets/report.svg" alt="Example report with made-up data" width="820">
+
+| Command | What it does |
+|---|---|
+| `saidonce` | counts the last 30 days (`--days N`) |
+| `saidonce --no-examples` | the same without your own words, safe to share |
+| `saidonce show FILE.jsonl` | prints the note for the last compaction of one chat |
+| `saidonce --json` | the counts for a script |
+| `saidonce --demo` | made-up data, to see the layout |
+
+## How it works
+
+1. It reads your messages from the chat file, also those you typed while Claude was working, and the answers you picked when Claude asked.
+2. A message counts as lost when under half of its 4-word runs are in the summary.
+3. Lost messages with a word like *never*, *always* or *only* come first, then the newest. Each is cut at 300 characters, the whole note at about 6,000.
+4. The note tells Claude that these are wishes about how to work, not new orders. An old yes stays old.
+
+No model call, no network, no data folder. One Python file.
+
+## What we checked
+
+All on 2026-12-27.
+
+- **In real use:** one short chat in Claude Code with Haiku. We told `/compact` to leave out every rule. The summary had lost the rule and the hook gave it back.
+- **Does Claude follow the words?** We tested the first version of this hook with Opus 5.6 on 8 invented wishes, 3 runs each. Followed 24 of 24 times with the note and 3 of 24 with the summary alone. Six old orders that were already done were never done again, 0 of 18. These chats were short and made up, so this shows that the note works, not how often you need it.
+- **How much gets lost?** In the author's own 53 compacted chats, 82 % of the messages with a rule word were missing from the newest summary by the measure above. That is one person, and a reworded wish counts as missing. Run the report for your own number.
+
+## Limits
+
+- A rule that Claude can see can still be broken. For "never delete" or "never push", use a permission rule or a hook that blocks the command.
+- Rules that hold for every chat belong in `CLAUDE.md`.
+- The word list covers English and Vietnamese, with a few words of Spanish, Portuguese, French, German and Chinese. Messages without a listed word still come back when there is room.
+- In very long chats not everything fits into 6,000 characters.
+- Claude Code only. The hook was run on macOS; the tests also run on Linux and Windows.
+
+## Others who worked on this
+
+- [asisaid](https://github.com/batuhangoktepe/asisaid) does more: it also reminds Claude on every turn, checks reply length, and works with Codex. saidonce does one thing, compares with the summary and returns only what is missing.
+- [Recall](https://github.com/FlineDev/Recall) keeps the whole conversation, with one more model call.
+- The effect is known from research: [Governance Decay](https://arxiv.org/abs/2606.22528) and [The Compaction Cliff](https://arxiv.org/abs/2608.22752) measure how rules disappear, [I Told You Not To](https://arxiv.org/abs/2612.09551) shows that visible rules get broken too.
+
+Not connected to Anthropic. MIT license.
