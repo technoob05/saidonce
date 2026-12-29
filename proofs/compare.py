@@ -1,13 +1,11 @@
 import importlib.util
 import pathlib
 import random
+import re
 import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).parent
-spec = importlib.util.spec_from_file_location("saidonce", sys.argv[1] if len(sys.argv) > 1 else HERE.parent / "saidonce.py")
-s = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(s)
 WORDS = [f"w{i}" for i in range(60)]
 
 
@@ -20,7 +18,21 @@ def sentence(r):
     return " ".join(out) + r.choice([".", "", "!"])
 
 
+def model_answers(stdout, expected):
+    """One answer per input, including legitimately empty answer lines."""
+    diagnostics = re.compile(r"^'[^']+' (?:depends on axioms: .*|does not depend on any axioms)$")
+    answers = [line for line in stdout.splitlines() if not diagnostics.fullmatch(line)]
+    if len(answers) != expected:
+        raise ValueError(f"Lean returned {len(answers)} answer lines for {expected} inputs")
+    if any(line and not re.fullmatch(r"[0-9]+\.[0-9]+(?: [0-9]+\.[0-9]+)*", line) for line in answers):
+        raise ValueError("Lean returned an invalid answer line")
+    return answers
+
+
 def main():
+    spec = importlib.util.spec_from_file_location("saidonce", sys.argv[1] if len(sys.argv) > 1 else HERE.parent / "saidonce.py")
+    s = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(s)
     r, rows, lines, bad = random.Random(3), [], [], 0
     for _ in range(4000):
         said = list(dict.fromkeys(" ".join(sentence(r) for _ in range(r.choice([1, 1, 2, 6, 14]))) for _ in range(r.randint(0, 12))))
@@ -40,11 +52,15 @@ def main():
         r.shuffle(order)
         lines.append(" ".join([str(budget), str(used), *map(item, order)]))
         rows.append((parts, kept))
-    out = subprocess.run(["lean", "--run", "Note.lean"], cwd=HERE, input="\n".join(lines), text=True, capture_output=True, check=True).stdout.split("\n")
-    out = [l for l in out if "depends on" not in l][:len(rows)]
+    stdout = subprocess.run(["lean", "--run", "Note.lean"], cwd=HERE, input="\n".join(lines), text=True, capture_output=True, check=True).stdout
+    try:
+        out = model_answers(stdout, len(rows))
+    except ValueError as error:
+        sys.exit(str(error))
     wrong = sum([parts[k] for k in sorted(tuple(map(int, w.split("."))) for w in line.split())] != kept for (parts, kept), line in zip(rows, out))
     print(f"{len(rows)} random chats, {sum(len(k) for _, k in rows)} pieces given back, {wrong} notes differ from the proven model, {bad} broken checks")
     sys.exit(bool(wrong or bad))
 
 
-main()
+if __name__ == "__main__":
+    main()
