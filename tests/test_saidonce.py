@@ -1,4 +1,6 @@
+import importlib.util
 import json
+import pathlib
 import os
 import subprocess
 import sys
@@ -175,6 +177,35 @@ class Plugin(unittest.TestCase):
             group, = json.load(f)["hooks"]["SessionStart"]
         self.assertEqual(group["matcher"], "compact")
         self.assertIn("saidonce.py\" hook", group["hooks"][0]["command"])
+
+
+path = pathlib.Path(__file__).resolve().parents[1] / "proofs" / "compare.py"
+spec = importlib.util.spec_from_file_location("compare", path)
+compare = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compare)
+
+
+class ModelAnswers(unittest.TestCase):
+    def test_empty_answers_are_rows(self):
+        self.assertEqual(compare.model_answers("1.0\n\n2.0\n\n", 4), ["1.0", "", "2.0", ""])
+        self.assertEqual(compare.model_answers("\n", 1), [""])
+
+    def test_truncated_or_extra_output_fails(self):
+        for stdout, expected in (("1.0", 3), ("", 1), ("1.0\n\n", 1), ("1.0\n2.0\n", 1)):
+            with self.subTest(stdout=stdout, expected=expected):
+                with self.assertRaisesRegex(ValueError, "returned .* answer lines"):
+                    compare.model_answers(stdout, expected)
+
+    def test_only_known_axiom_diagnostics_ignored(self):
+        stdout = "'a' depends on axioms: [propext]\n'b' does not depend on any axioms\n1.0\n\n"
+        self.assertEqual(compare.model_answers(stdout, 2), ["1.0", ""])
+        with self.assertRaisesRegex(ValueError, "invalid answer"):
+            compare.model_answers("something depends on something\n", 1)
+
+    def test_malformed_row_fails(self):
+        for bad in ("1", "1.0 unknown", "1.0  2.0"):
+            with self.assertRaisesRegex(ValueError, "invalid answer"):
+                compare.model_answers(bad + "\n", 1)
 
 
 if __name__ == "__main__":
